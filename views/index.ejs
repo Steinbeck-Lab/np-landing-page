@@ -1,7 +1,7 @@
 <%- include('partials/head', { title: 'Open resources for natural products research', description: settings.introduction, origin }) %>
 <header class="site-header wrap">
   <a class="brand" href="/"><img src="/assets/logos/natural-products.webp" width="84" height="65" alt=""><span>Natural Products <span class="brand-sub">ONLINE</span></span></a>
-  <nav aria-label="Main navigation"><a href="#resources">Resources</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Main navigation"><a href="#resources">Resources</a><a href="#contact">Contact</a><% if (statusUrl) { %><a class="status-pill<% if (status) { %> status-<%= status.state %><% } %>" href="<%= statusUrl %>" rel="noopener"><span class="status-pill-dot" aria-hidden="true"></span><span><%= !status ? 'Service status' : status.state === 'ok' ? 'All systems operational' : status.state === 'degraded' ? status.down.length + ' of ' + status.total + ' services down' : status.state === 'maintenance' ? 'Maintenance in progress' : 'Major outage' %></span><span aria-hidden="true">&#8599;</span></a><% } %></nav>
 </header>
 <main id="main">
   <section class="hero wrap" aria-labelledby="hero-title">
@@ -28,9 +28,13 @@
     <div class="resource-grid">
       <% for (const resource of resources) { %>
       <article class="resource-card" data-resource-category="<%= resource.category %>">
-        <div class="card-top"><span class="category-tag"><%= resource.category %></span><% if (resource.featured) { %><span class="featured-label">Featured</span><% } %></div>
-        <div class="resource-logo"><% if (resource.logo) { %><img src="<%= resource.logo %>" alt="" loading="lazy" decoding="async" width="260" height="96"><% } else { %><span class="logo-fallback" aria-hidden="true"><%= resource.name.slice(0, 2).toUpperCase() %></span><% } %></div>
-        <h3><a class="card-link" href="<%= resource.url %>" title="<%= resource.description %>"><%= resource.name %><span aria-hidden="true">&#8599;</span></a></h3>
+        <div class="card-top"><span class="category-tag"><%= resource.category %></span><% const rs = resourceStatus[resource.id]; if (rs) { %><span class="card-status card-status-<%= rs.state %>" title="<%= rs.state === 'up' ? 'Online' : rs.state === 'down' ? 'Offline' : 'Maintenance' %><% if (rs.uptime != null) { %> · <%= (rs.uptime * 100).toFixed(1) %>% uptime (24h)<% } %>"><span class="card-status-dot" aria-hidden="true"></span><%= rs.state === 'up' ? 'Online' : rs.state === 'down' ? 'Offline' : 'Maintenance' %></span><% } %><% if (resource.featured) { %><span class="featured-label">Featured</span><% } %></div>
+        <% if (resource.logo) { %>
+        <h3 class="logo-title"><a class="card-link" href="<%= resource.url %>" title="<%= resource.description %>"><span class="resource-logo"><img src="<%= resource.logo %>" alt="" loading="lazy" decoding="async" width="260" height="96"></span><span class="sr-only"><%= resource.name %></span><span class="card-arrow" aria-hidden="true">&#8599;</span></a></h3>
+        <% } else { %>
+        <div class="resource-logo"><span class="logo-fallback" aria-hidden="true"><%= resource.name.slice(0, 2).toUpperCase() %></span></div>
+        <h3><a class="card-link" href="<%= resource.url %>" title="<%= resource.description %>"><span><%= resource.name %></span><span class="card-arrow" aria-hidden="true">&#8599;</span></a></h3>
+        <% } %>
         <p class="card-desc"><%= resource.description %></p>
       </article>
       <% } %>
@@ -51,11 +55,12 @@
     </div>
     <div class="foot-side">
       <a class="foot-logo" href="<%= settings.groupUrl %>"><img src="/assets/logos/steinbeck-group.webp" width="833" height="200" loading="lazy" decoding="async" alt="Steinbeck Group — Cheminformatics and Computational Metabolomics, Friedrich Schiller University Jena"></a>
+      <a class="foot-partner" href="https://www.microverse-cluster.de/en/research/microverse-center-jena.html"><img src="/assets/logos/microverse.svg" width="224" height="55" loading="lazy" decoding="async" alt="Balance of the Microverse — Cluster of Excellence, Microverse Center Jena"></a>
       <address><%= settings.address %></address>
-      <a class="foot-dir" href="https://www.openstreetmap.org/search?query=<%= encodeURIComponent(settings.address.replaceAll('\n', ', ')) %>">Get directions &#8599;</a>
+      <a class="foot-dir" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(settings.address.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).pop()) %>">Get directions &#8599;</a>
     </div>
   </div>
-  <div class="site-footer wrap"><a class="brand footer-brand" href="/"><img src="/assets/logos/natural-products.webp" width="40" height="31" alt=""><span>Natural Products Online</span></a><p>Copyright &copy; CC-BY-SA <%= new Date().getFullYear() %></p><nav aria-label="Footer"><a class="footer-github" href="<%= settings.githubUrl %>"><%- include('partials/github-icon') %><span>GitHub &#8599;</span></a><% if (settings.privacyUrl) { %><a href="<%= settings.privacyUrl %>">Privacy</a><% } %><% if (settings.legalUrl) { %><a href="<%= settings.legalUrl %>">Legal notice</a><% } %></nav></div>
+  <div class="site-footer wrap"><a class="brand footer-brand" href="/"><img src="/assets/logos/natural-products.webp" width="40" height="31" alt=""><span>Natural Products Online</span></a><p>Copyright &copy; CC-BY-SA <%= new Date().getFullYear() %></p><nav aria-label="Footer"><% if (statusUrl) { %><a href="<%= statusUrl %>" rel="noopener">Service status &#8599;</a><% } %><a class="footer-github" href="<%= settings.githubUrl %>"><%- include('partials/github-icon') %><span>GitHub &#8599;</span></a><% if (settings.privacyUrl) { %><a href="<%= settings.privacyUrl %>">Privacy</a><% } %><% if (settings.legalUrl) { %><a href="<%= settings.legalUrl %>">Legal notice</a><% } %></nav></div>
 </footer>
 <script src="/assets/molecule.js" defer></script>
 <script src="/assets/site.js" defer></script>

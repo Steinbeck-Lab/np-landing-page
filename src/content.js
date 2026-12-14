@@ -16,7 +16,7 @@ export const initialSettings = {
   contactName: "Steinbeck Group",
   contactEmail: "christoph.steinbeck@uni-jena.de",
   address:
-    "Institute for Inorganic and Analytical Chemistry\nFriedrich Schiller University Jena\nRosalind-Franklin-Straße 5, 07743 Jena, Germany",
+    "Institute for Inorganic and Analytical Chemistry\nFriedrich Schiller University Jena\nMicroverse Center Jena\nRosalind-Franklin-Straße 5, 07743 Jena, Germany",
   githubUrl: "https://github.com/Steinbeck-Lab",
   groupUrl: "https://cheminf.uni-jena.de/",
   privacyUrl: "",

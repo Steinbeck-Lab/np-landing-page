@@ -81,7 +81,7 @@ test("public page renders all fifteen projects, updated branding, SEO and no vis
     .filter((r) => r.category === "Databases");
   assert.deepEqual(
     databases.map((r) => r.name),
-    ["COCONUT", "LOTUS", "Watermelon", "nmrXiv"],
+    ["COCONUT", "nmrXiv", "LOTUS", "Watermelon"],
   );
   const nmrxiv = databases.find((r) => r.name === "nmrXiv");
   assert.equal(nmrxiv.url, "https://nmrxiv.org/");

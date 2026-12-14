@@ -11,6 +11,8 @@ const { app, close } = createApp({
   origin: process.env.SITE_ORIGIN ?? `http://localhost:${port}`,
   production,
   trustProxy: Number(process.env.TRUST_PROXY ?? 0),
+  statusPage:
+    process.env.STATUS_PAGE_URL ?? "https://kuma.nfdi4chem.de/status/caffeine",
 });
 const server = app.listen(port, process.env.HOST ?? "127.0.0.1", () => {
   console.log(

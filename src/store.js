@@ -142,6 +142,71 @@ export function openStore(dataDir) {
       throw error;
     }
   }
+  if (!db.prepare("SELECT version FROM migrations WHERE version = 5").get()) {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      // Popularity order; resources not listed keep their relative order after these.
+      const popular = [
+        "coconut",
+        "decimer",
+        "nmrxiv",
+        "orthonym",
+        "mortar",
+        "chemaudit",
+        "cheminformatics api",
+        "cheminformatics app",
+        "marcus",
+        "sugar",
+        "sherlock",
+        "nmrkit",
+      ];
+      const rows = db
+        .prepare("SELECT id, name FROM resources ORDER BY position, id")
+        .all();
+      const rank = (r) => {
+        const i = popular.indexOf(r.name.toLowerCase());
+        return i === -1 ? popular.length : i;
+      };
+      const ordered = rows
+        .map((r, i) => ({ ...r, i }))
+        .sort((a, b) => rank(a) - rank(b) || a.i - b.i);
+      const update = db.prepare(
+        "UPDATE resources SET position = ?, revision = revision + 1 WHERE id = ?",
+      );
+      ordered.forEach((r, i) => update.run(i * 10, r.id));
+      db.prepare("INSERT INTO migrations VALUES (5)").run();
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      db.close();
+      throw error;
+    }
+  }
+  if (!db.prepare("SELECT version FROM migrations WHERE version = 6").get()) {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      const row = db.prepare("SELECT content FROM settings WHERE id = 1").get();
+      const content = JSON.parse(row.content);
+      if (
+        typeof content.address === "string" &&
+        !/Microverse Center Jena/i.test(content.address)
+      ) {
+        content.address = content.address.replace(
+          /(Friedrich Schiller University Jena)(\r?\n)/,
+          "$1$2Microverse Center Jena$2",
+        );
+        db.prepare(
+          "UPDATE settings SET content = ?, revision = revision + 1 WHERE id = 1",
+        ).run(JSON.stringify(content));
+      }
+      db.prepare("INSERT INTO migrations VALUES (6)").run();
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      db.close();
+      throw error;
+    }
+  }
   return {
     db,
     resources: (all = false) =>

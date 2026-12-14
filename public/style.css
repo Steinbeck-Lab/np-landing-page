@@ -1507,3 +1507,98 @@ p {
     padding-block: 44px 32px;
   }
 }
+
+.card-arrow {
+  margin-left: auto;
+}
+.resource-card h3.logo-title {
+  margin: 0;
+}
+.logo-title .card-link {
+  border-top: 0;
+  margin: 0;
+  padding: 0;
+  align-items: flex-start;
+}
+.logo-title .resource-logo {
+  flex: 1;
+  min-width: 0;
+}
+.logo-title .card-arrow {
+  margin-top: 14px;
+}
+.foot-partner {
+  display: block;
+  width: min(100%, 224px);
+  margin-top: 22px;
+}
+.foot-partner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.foot-partner + address {
+  margin-top: 16px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.status-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8a9a84;
+  flex: none;
+}
+.status-ok .status-pill-dot {
+  background: #3f9b4f;
+  box-shadow: 0 0 0 3px rgba(63, 155, 79, 0.2);
+}
+.status-degraded .status-pill-dot,
+.status-maintenance .status-pill-dot {
+  background: #d98e04;
+  box-shadow: 0 0 0 3px rgba(217, 142, 4, 0.22);
+}
+.status-down .status-pill-dot {
+  background: #c8372d;
+  box-shadow: 0 0 0 3px rgba(200, 55, 45, 0.2);
+}
+@media (max-width: 640px) {
+  .status-pill > span:nth-child(2) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+.card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  margin-left: 10px;
+  font-size: 0.66rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+.card-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3f9b4f;
+}
+.card-status-down .card-status-dot {
+  background: #c8372d;
+}
+.card-status-maintenance .card-status-dot {
+  background: #d98e04;
+}

@@ -1,3 +1,4 @@
+import { createStatusMonitor, resourceStatuses } from "./status.js";
 import express from "express";
 import session from "express-session";
 import helmet from "helmet";
@@ -39,6 +40,7 @@ export function createApp({
   origin,
   production = false,
   trustProxy = 0,
+  statusPage,
 }) {
   if (!secret || secret.length < 48)
     throw new Error("SESSION_SECRET must contain at least 48 characters.");
@@ -104,11 +106,17 @@ export function createApp({
     if (!schema) throw new Error("Database schema is not initialized.");
     res.json({ status: "ok" });
   });
-  app.get("/", (req, res) => {
+  const statusMonitor = statusPage ? createStatusMonitor(statusPage) : null;
+  app.get("/", async (req, res) => {
     res.set("Cache-Control", "no-store");
+    const status = statusMonitor ? await statusMonitor.current() : null;
+    const resources = store.resources();
     res.render("index", {
+      status,
+      resourceStatus: resourceStatuses(status, resources),
+      statusUrl: statusPage ?? "",
       settings: store.settings(),
-      resources: store.resources(),
+      resources,
       categories,
       origin,
     });
@@ -213,10 +221,7 @@ export function createApp({
       resources: store.resources(true),
       settings: store.settings(),
       categories,
-      notice:
-        req.query.saved === "1"
-          ? "Saved. Your changes are live on the public website."
-          : null,
+      notice: req.query.saved === "1" ? "Saved." : null,
     }),
   );
   app.post("/admin/settings", checkCsrf, (req, res) => {
@@ -251,10 +256,7 @@ export function createApp({
       resource,
       categories,
       error: null,
-      notice:
-        req.query.saved === "1"
-          ? "Saved. Your changes are live on the public website."
-          : null,
+      notice: req.query.saved === "1" ? "Saved." : null,
     });
   });
   app.post("/admin/resources", checkCsrf, (req, res) => {

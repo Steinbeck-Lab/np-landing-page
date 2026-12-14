@@ -5,7 +5,7 @@ const MAX_AGE_MS = 10 * 60_000;
 const TIMEOUT_MS = 4000;
 
 // Our resource name (lower case) -> Kuma monitor names. Resources without an
-// entry (Orthonym, MORTAR) have no monitor and show no dot.
+// entry (MORTAR) have no monitor and show no dot.
 export const monitorsByResource = {
   coconut: ["COCONUT"],
   lotus: ["Lotus"],
@@ -18,6 +18,7 @@ export const monitorsByResource = {
   chemaudit: ["Chem Audit"],
   marcus: ["Marcus", "Marcus-API"],
   nmrxiv: ["nmrXiv - https://nmrxiv.org"],
+  orthonym: ["Orthonym"],
   sherlock: ["Sherlock"],
   nmrkit: ["NMRKIT-PROD"],
 };
